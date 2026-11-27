@@ -1,8 +1,27 @@
-# Authentication Security Lab
+# Local Authentication Security Audit Suite
 
-A loopback-only Flask demo with focused tests for login behavior and basic
-per-client rate limiting. This replaces password-list automation with fixed,
-deterministic test cases; it does not use Hydra or attempt credential guessing.
+A self-contained local lab for reviewing authentication behavior, debugging
+application responses, and validating basic defensive controls. It uses fixed,
+deterministic test cases rather than dictionary-based credential attempts. The
+lab covers an HTTP endpoint only; it does not test SSH or other network services.
+
+## Lab Architecture
+
+1. **Target web application:** A lightweight Flask app bound to
+   `127.0.0.1:5000`.
+2. **Test data:** Explicit valid, invalid, and malformed test cases; no password
+   dictionaries or credential-generation loops.
+3. **Audit engine:** Pytest checks expected response codes and JSON messages,
+   including rate limiting after repeated failures.
+
+## Technical Challenge & Resolution
+
+Authentication tests can produce misleading results if they rely on a response
+message alone or assume that every rejection uses the same HTTP status. This
+suite asserts both the expected status and structured response for each fixed
+case, and verifies that repeated failures receive a `429 Too Many Requests`
+response. These checks make the audit results deterministic without attempting
+credential discovery.
 
 ## Run locally
 
@@ -25,7 +44,7 @@ curl -i http://127.0.0.1:5000/login \
   -d '{"username":"lab-user","password":"local-demo-only"}'
 ```
 
-## Run the tests
+## Run the audit tests
 
 ```bash
 pytest -q
@@ -34,10 +53,21 @@ pytest -q
 The tests cover a valid login, invalid credentials, malformed input, and the
 rate-limit response after a small number of failed attempts.
 
-## Limitations
+## Defensive Remediation Guidance
+
+For production authentication systems, consider:
+
+* **Rate limiting and monitoring:** Apply per-account and per-source throttles
+  with alerting. Host-level tools such as Fail2ban can complement application
+  controls where appropriate.
+* **Account protection:** Use carefully designed lockout or step-up
+  authentication policies to reduce repeated guessing without enabling easy
+  denial of service against users.
+* **Modern authentication:** Prefer phishing-resistant MFA or public-key-based
+  authentication where supported.
 
 This is an educational example, not production authentication. Its in-memory
 rate limiter resets when the process restarts and is not shared across workers.
 Production systems should use established identity services, secure session
 handling, persistent/distributed rate limiting, monitoring, and appropriate
-account recovery and lockout protections.
+account recovery protections.
