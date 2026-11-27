@@ -14,6 +14,14 @@ lab covers an HTTP endpoint only; it does not test SSH or other network services
 3. **Audit engine:** Pytest checks expected response codes and JSON messages,
    including rate limiting after repeated failures.
 
+## Lab Screenshot
+
+![Redacted screenshot of the local authentication lab](docs/local-auth-lab-redacted.png)
+
+*The original terminal output and displayed credentials have been redacted. The
+current project uses fixed defensive tests rather than automated credential
+guessing.*
+
 ## Technical Challenge & Resolution
 
 Authentication tests can produce misleading results if they rely on a response
