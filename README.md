@@ -61,6 +61,20 @@ pytest -q
 The tests cover a valid login, invalid credentials, malformed input, and the
 rate-limit response after a small number of failed attempts.
 
+## Practice detection policies offline
+
+Run the fixed synthetic event scenario and adjust the policy settings:
+
+```bash
+python defense_simulator.py --threshold 4 --window-seconds 60
+```
+
+The simulator replays a small event sequence against a per-source/account
+threshold, showing when an alert is raised, a subsequent event is rate-limited,
+and old events expire from the window. Try different positive thresholds and
+windows to compare outcomes. It uses reserved example addresses and sends no
+requests, tests no passwords, and does not connect to a service.
+
 ## Defensive Remediation Guidance
 
 For production authentication systems, consider:
